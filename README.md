@@ -42,7 +42,7 @@ docker compose exec -T backend python -m scripts.seed_demo
 
 ## 模型
 
-拟合负二项 NB2，偏置项取经过人数除以 100 的对数，自变量为槽高、告示类别与雨天。离散系数与回归值使用加轻量正则的极大似然，保留历史摘要、样本数与系数。一次完好并按时回收的计数补进新一轮拟合。迟收事实保留但排除训练。签帖须使用当前训练集。枚举 `Category`、`Visibility` 见 `backend/domain/contracts.py` 与迁移 010。MIT License，见 [LICENSE](LICENSE)。
+拟合负二项 NB2，偏置项取经过人数除以 100 的对数，自变量为槽高、告示类别与雨天。离散系数与回归值使用加轻量正则的极大似然，保留历史摘要、样本数与系数。一次完好并按时回收的计数补进新一轮拟合。迟收事实保留但排除训练。签帖须使用当前训练集。登记读数不设上限截断，同一槽连续三班翻阅率高于自身基线两成时下一份候选把它列前，单班尖峰不翻动排序；同班同槽补交按 `source_ref` 幂等去重，已发出的候选快照不被迟到的补录改写。枚举 `Category`、`Visibility` 见 `backend/domain/contracts.py` 与迁移 010。MIT License，见 [LICENSE](LICENSE)。
 
 ## 目录结构
 
@@ -66,8 +66,9 @@ docker compose exec -T backend python -m scripts.seed_demo
 │   │   └── seed.py               准备业务演示数据
 │   ├── migrations/               按编号执行的 PostgreSQL 迁移，覆盖公告栏资源、翻阅试验和贴出记录
 │   │   └── 001_core.sql          创建账号、审计事件和任务队列表
-│   └── scripts/                  演示环境初始化命令
-│       └── seed_demo.py          初始化演示账号并导入业务样例
+│   ├── scripts/                  演示环境初始化命令
+│   │   └── seed_demo.py          初始化演示账号并导入业务样例
+│   └── tests/                    估算入口回归测试：读数上限、抬升排序、尖峰稳定、幂等补交与 20k 性能
 ├── gateway/                      Nginx 网关配置
 │   └── default.conf              转发 HTTP 请求到 API，并限制登录频率
 ├── .env.example                  本地启动所需的环境变量示例
